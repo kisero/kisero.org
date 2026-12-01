@@ -1,4 +1,4 @@
-/* The same time window drives all three Boat Status charts. */
+/* The same time window drives all four Boat Status charts. */
 (()=>{
   const day=86400000;
   const control=document.getElementById('chart-range');

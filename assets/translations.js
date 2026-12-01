@@ -1,5 +1,16 @@
 /* English source, Spanish, Croatian, Slovak. Parameters use {0}, {1}. */
 window.KiseroMessages=[
+ ["True wind and direction", "Viento real y dirección", "Stvarni vjetar i smjer", "Skutočný vietor a smer"],
+ ["Recorded true wind speed and direction", "Velocidad y dirección del viento real registradas", "Zabilježena brzina i smjer stvarnog vjetra", "Zaznamenaná rýchlosť a smer skutočného vetra"],
+ ["Waiting for wind readings", "Esperando lecturas de viento", "Čekaju se očitanja vjetra", "Čaká sa na merania vetra"],
+ ["No wind readings received yet", "Todavía no se han recibido lecturas de viento", "Još nema očitanja vjetra", "Zatiaľ neboli prijaté merania vetra"],
+ ["Recorded wind readings · {0} samples", "Lecturas de viento · {0} mediciones", "Očitanja vjetra · {0} uzoraka", "Merania vetra · {0} vzoriek"],
+ ["True wind · kn", "Viento real · kn", "Stvarni vjetar · kn", "Skutočný vietor · kn"],
+ ["Direction · ° true", "Dirección · ° norte verdadero", "Smjer · ° pravi sjever", "Smer · ° skutočný sever"],
+ ["True wind: {0} kn", "Viento real: {0} kn", "Stvarni vjetar: {0} kn", "Skutočný vietor: {0} kn"],
+ ["Direction: {0}° true", "Dirección: {0}° norte verdadero", "Smjer: {0}° pravi sjever", "Smer: {0}° skutočný sever"],
+ ["Cabin conditions, wind and movement sensor activity over time.", "Condiciones de la cabina, viento y actividad del sensor de movimiento a lo largo del tiempo.", "Uvjeti u kabini, vjetar i aktivnost senzora pokreta tijekom vremena.", "Podmienky v kajute, vietor a aktivita snímača pohybu v čase."],
+
  ["Checking boat position…","Comprobando la posición del barco…","Provjera položaja broda…","Zisťuje sa poloha lode…"],
  ["Awaiting GPS","Esperando el GPS","Čeka se GPS","Čaká sa na GPS"],
  ["Distance from boat · about {0} m","Distancia al barco · unos {0} m","Udaljenost od broda · oko {0} m","Vzdialenosť od lode · približne {0} m"],

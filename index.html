@@ -117,7 +117,7 @@ a{color:inherit}
 
   <section class="boat-status" aria-labelledby="boat-status-title">
     <div class="boat-status-inner">
-      <div class="boat-status-head"><div><h2 id="boat-status-title">Boat Status</h2><p>Cabin conditions and movement sensor activity over time.</p></div>
+      <div class="boat-status-head"><div><h2 id="boat-status-title">Boat Status</h2><p>Cabin conditions, wind and movement sensor activity over time.</p></div>
         <div id="chart-range" class="chart-range" role="group" aria-label="Chart date range">
           <button type="button" data-days="1" aria-pressed="true">Today</button>
           <button type="button" data-days="7" aria-pressed="false">Last Week</button>
@@ -131,11 +131,17 @@ a{color:inherit}
           <div class="sensor-chart-frame"><svg id="sensor-chart" class="boat-chart" viewBox="0 0 640 260" role="img" tabindex="0" aria-label="Waiting for cabin temperature and humidity readings"></svg><div class="sensor-tooltip" id="sensor-tooltip" role="status" hidden></div></div>
           <div class="boat-status-legend"><span><i class="legend-dot"></i>Temperature · °C</span><span><i class="legend-dot humidity"></i>Humidity · %</span></div>
         </article>
-        <article class="boat-status-card movement-card" id="motion" style="scroll-margin-top:24px">
+        <article class="boat-status-card" id="wind-chart-card" style="scroll-margin-top:24px">
+          <h3>True wind and direction</h3>
+          <p id="wind-chart-summary">Waiting for wind readings</p>
+          <div class="sensor-chart-frame"><svg id="wind-chart" class="boat-chart" viewBox="0 0 640 260" role="img" tabindex="0" aria-label="Recorded true wind speed and direction"></svg><div class="sensor-tooltip" id="wind-tooltip" role="status" hidden></div></div>
+          <div class="boat-status-legend"><span><i class="legend-dot"></i>True wind · kn</span><span><i class="legend-dot humidity"></i>Direction · ° true</span></div>
+        </article>
+        <article class="boat-status-card movement-card" id="motion" style="scroll-margin-top:24px;grid-column:1/-1">
           <h3>Movement sensor</h3>
           <p id="motion-status" role="status">Connecting to the Pi…</p>
           <div class="movement-chart-area">
-            <div class="sensor-chart-frame"><svg id="motion-chart" viewBox="0 0 640 108" role="img" tabindex="0" aria-label="Recorded motion and alarm activity"></svg><div id="motion-tooltip" class="sensor-tooltip" role="status" hidden></div></div>
+            <div class="sensor-chart-frame"><svg id="motion-chart" viewBox="0 0 1200 108" role="img" tabindex="0" aria-label="Recorded motion and alarm activity"></svg><div id="motion-tooltip" class="sensor-tooltip" role="status" hidden></div></div>
             <div class="boat-status-legend"><span><i class="legend-dot" style="background:#32834d"></i>Movement</span><span><i class="legend-dot" style="background:#c34f3f"></i>Buzzer alarm</span></div>
             <div id="movement-events" class="movement-events" aria-label="Recent motion and alarm events"></div>
           </div>
@@ -159,7 +165,8 @@ a{color:inherit}
 <script src="assets/home-seed.js"></script>
 <script src="assets/home-snapshot.js?v=2"></script>
 <script src="assets/sailing-stats.js"></script>
-<script src="assets/chart-range.js?v=20261116-history"></script>
+<script src="assets/chart-range.js?v=20261201-wind"></script>
+<script src="assets/wind-chart.js"></script>
 <script>
 (()=>{
   const API="https://6zdivjvubh.execute-api.eu-north-1.amazonaws.com";
@@ -258,6 +265,7 @@ a{color:inherit}
       if(!response.ok)throw new Error();
       const payload=await response.json();
       cabinSamples=(payload.samples||[]).filter(sample=>Number.isFinite(Number(sample.temperatureC))&&Number.isFinite(Number(sample.humidityPct)));
+      window.dispatchEvent(new CustomEvent('kisero-sensor-history',{detail:payload}));
       sensorFeedFailed=false;
       drawSensorChart(cabinSamples);
     }catch{

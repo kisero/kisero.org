@@ -131,3 +131,20 @@ five minutes.
 
 The private alarm page uses the live control API. See the
 [backend snapshot documentation](https://github.com/kisero/raspberry-pi-kisero/blob/main/ARCHITECTURE.md#homepage-snapshot).
+
+## Wind history
+
+Boat Status pairs Temperature and humidity with True wind and direction. Wind
+speed uses the left axis (knots); direction uses the right axis (0–360° from true
+north). Both charts share pointer, touch and keyboard tooltips and the Today,
+Last Week and Last Month selector. Direction lines break at the north crossing
+to avoid drawing a false sweep through 180°. Gaps longer than 15 minutes stay
+visible. The movement timeline sits underneath at full width, matching Internet
+connection. New labels are available in all four languages.
+
+The Pi receives the gateway's existing RAW TCP stream every five minutes and
+archives authenticated wind samples through `/v1/sensors`. The API returns these
+as `windSamples`, separately from cabin `samples`. Wind history starts when this
+collector is enabled; earlier missing readings are not invented. Instruments
+being off produces no wind sample. See the Raspberry Pi repository for decoding,
+durable uploads and service installation.
