@@ -138,8 +138,10 @@ Boat Status pairs Temperature and humidity with True wind and direction. Wind
 speed uses the left axis (knots); direction uses the right axis (0–360° from true
 north). Both charts share pointer, touch and keyboard tooltips and the Today,
 Last Week and Last Month selector. Direction lines break at the north crossing
-to avoid drawing a false sweep through 180°. Gaps longer than 15 minutes stay
-visible. The movement timeline sits underneath at full width, matching Internet
+to avoid drawing a false sweep through 180°. Gaps longer than 7.5 minutes stay
+visible. Periods without wind data have no plotted line or hover reading; an
+entirely empty period leaves the chart blank. Missing wind is expected when
+instruments are off, so it does not display a stale-data warning. The movement timeline sits underneath at full width, matching Internet
 connection. New labels are available in all four languages.
 
 The Pi receives the gateway's existing RAW TCP stream every five minutes and

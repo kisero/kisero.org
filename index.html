@@ -133,7 +133,7 @@ a{color:inherit}
         </article>
         <article class="boat-status-card" id="wind-chart-card" style="scroll-margin-top:24px">
           <h3>True wind and direction</h3>
-          <p id="wind-chart-summary">Waiting for wind readings</p>
+          <p id="wind-chart-summary" style="min-height:1.4em"></p>
           <div class="sensor-chart-frame"><svg id="wind-chart" class="boat-chart" viewBox="0 0 640 260" role="img" tabindex="0" aria-label="Recorded true wind speed and direction"></svg><div class="sensor-tooltip" id="wind-tooltip" role="status" hidden></div></div>
           <div class="boat-status-legend"><span><i class="legend-dot"></i>True wind · kn</span><span><i class="legend-dot humidity"></i>Direction · ° true</span></div>
         </article>
@@ -166,7 +166,7 @@ a{color:inherit}
 <script src="assets/home-snapshot.js?v=2"></script>
 <script src="assets/sailing-stats.js"></script>
 <script src="assets/chart-range.js?v=20261201-wind"></script>
-<script src="assets/wind-chart.js"></script>
+<script src="assets/wind-chart.js?v=20261201-gaps"></script>
 <script>
 (()=>{
   const API="https://6zdivjvubh.execute-api.eu-north-1.amazonaws.com";
