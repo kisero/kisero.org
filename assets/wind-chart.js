@@ -66,7 +66,7 @@
       tooltip.hidden=false;tooltip.style.left=`${Math.max(8,Math.min(x/640*frame.clientWidth+12,frame.clientWidth-tooltip.offsetWidth-8))}px`;tooltip.style.top='8px';
     };
     const point=event=>{const rect=windSvg.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,((event.clientX-rect.left)/rect.width*640-left)/width)),time=first+ratio*span;const nearest=recent.reduce((best,row,i)=>Math.abs(Date.parse(row.observedAt)-time)<Math.abs(Date.parse(recent[best].observedAt)-time)?i:best,0);if(Math.abs(Date.parse(recent[nearest].observedAt)-time)>3.75*60000)hide();else show(nearest);};
-    windSvg.onpointermove=point;windSvg.onpointerdown=point;windSvg.onpointerleave=hide;
+    windSvg.onpointermove=point;windSvg.onpointerdown=event=>{event.preventDefault();point(event);};windSvg.onpointerleave=hide;
     windSvg.onfocus=()=>show(selected);windSvg.onblur=hide;
     windSvg.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key)){event.preventDefault();if(event.key==='Escape')hide();else show(event.key==='Home'?0:event.key==='End'?recent.length-1:selected+(event.key==='ArrowLeft'?-1:1));}};
 
