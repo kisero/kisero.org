@@ -22,7 +22,7 @@ a{color:inherit}
 #movement-events:empty{display:none}.chart-range{display:inline-flex;gap:4px;padding:4px;background:#eef1f5;border-radius:10px}.chart-range button{font:inherit;font-size:14px;color:#4b5563;background:transparent;border:0;border-radius:7px;padding:8px 12px;cursor:pointer;white-space:nowrap}.chart-range button[aria-pressed=true]{background:#fff;color:#1e2433;box-shadow:0 1px 3px #1e24331a}
 </style>
 <link rel="stylesheet" href="assets/alarm.css">
-<link rel="stylesheet" href="assets/site-ui.css?v=20261201-wind">
+<link rel="stylesheet" href="assets/site-ui.css?v=20261201-lines">
 <script src="assets/translations.js?v=20261201-wind"></script>
 <script src="assets/i18n.js?v=20261029-motion-tooltip"></script>
 </head>
@@ -133,7 +133,7 @@ a{color:inherit}
         </article>
         <article class="boat-status-card" id="wind-chart-card" style="scroll-margin-top:24px">
           <h3>True wind and direction</h3>
-          <p id="wind-chart-summary" style="min-height:1.4em"></p>
+          <p id="wind-chart-summary"></p>
           <div class="sensor-chart-frame"><svg id="wind-chart" class="boat-chart" viewBox="0 0 640 260" role="img" tabindex="0" aria-label="Recorded true wind speed and direction"></svg><div class="sensor-tooltip" id="wind-tooltip" role="status" hidden></div></div>
           <div class="boat-status-legend"><span><i class="legend-dot"></i>True wind · kn</span><span><i class="legend-dot humidity"></i>Direction · ° true</span></div>
         </article>
@@ -166,7 +166,7 @@ a{color:inherit}
 <script src="assets/home-snapshot.js?v=2"></script>
 <script src="assets/sailing-stats.js"></script>
 <script src="assets/chart-range.js?v=20261201-wind"></script>
-<script src="assets/wind-chart.js?v=20261201-gaps2"></script>
+<script src="assets/wind-chart.js?v=20261201-lines"></script>
 <script>
 (()=>{
   const API="https://6zdivjvubh.execute-api.eu-north-1.amazonaws.com";
@@ -216,7 +216,7 @@ a{color:inherit}
       sensorSvg.append(svgNode('path',{class:style,d:path}));
     }
     // Dense markers obscure the lines. Keep isolated readings visible across gaps.
-    const dots=recent.length<=80?recent:recent.filter((sample,index)=>{
+    const dots=recent.filter((sample,index)=>{
       const time=Date.parse(sample.observedAt);
       const before=recent[index-1],after=recent[index+1];
       return (!before||time-Date.parse(before.observedAt)>15*60000)
@@ -224,9 +224,9 @@ a{color:inherit}
     });
     for(const sample of dots){
       const time=sensorTime(sample.observedAt),temperature=Number(sample.temperatureC),humidity=Number(sample.humidityPct);
-      const tempDot=svgNode('circle',{class:'temp-dot',cx:xFor(sample),cy:yFor(temperature,tMin,tMax),r:recent.length>80?2.2:4});
+      const tempDot=svgNode('circle',{class:'temp-dot',cx:xFor(sample),cy:yFor(temperature,tMin,tMax),r:2.2});
       tempDot.append(svgNode('title',{},`${time} · ${temperature.toFixed(2)} °C`));
-      const humidityDot=svgNode('circle',{class:'humidity-dot',cx:xFor(sample),cy:yFor(humidity,hMin,hMax),r:recent.length>80?2.2:4});
+      const humidityDot=svgNode('circle',{class:'humidity-dot',cx:xFor(sample),cy:yFor(humidity,hMin,hMax),r:2.2});
       humidityDot.append(svgNode('title',{},`${time} · ${humidity.toFixed(1)}% humidity`));
       sensorSvg.append(tempDot,humidityDot);
     }

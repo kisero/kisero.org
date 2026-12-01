@@ -35,7 +35,7 @@
       windSvg.append(svgNode('path',{class:style,d:path}));
     }
     // Dense markers obscure the lines. Keep isolated readings visible across gaps.
-    const dots=recent.length<=80?recent:recent.filter((sample,index)=>{
+    const dots=recent.filter((sample,index)=>{
       const time=Date.parse(sample.observedAt);
       const before=recent[index-1],after=recent[index+1];
       return (!before||time-Date.parse(before.observedAt)>7.5*60000)
@@ -43,9 +43,9 @@
     });
     for(const sample of dots){
       const time=sensorTime(sample.observedAt),temperature=Number(sample.trueWindSpeedKn),humidity=Number(sample.trueWindDirectionDeg);
-      const tempDot=svgNode('circle',{class:'temp-dot',cx:xFor(sample),cy:yFor(temperature,tMin,tMax),r:recent.length>80?2.2:4});
+      const tempDot=svgNode('circle',{class:'temp-dot',cx:xFor(sample),cy:yFor(temperature,tMin,tMax),r:2.2});
       tempDot.append(svgNode('title',{},`${time} · ${temperature.toFixed(2)} kn`));
-      const humidityDot=svgNode('circle',{class:'humidity-dot',cx:xFor(sample),cy:yFor(humidity,hMin,hMax),r:recent.length>80?2.2:4});
+      const humidityDot=svgNode('circle',{class:'humidity-dot',cx:xFor(sample),cy:yFor(humidity,hMin,hMax),r:2.2});
       humidityDot.append(svgNode('title',{},`${time} · ${humidity.toFixed(1)}° true`));
       windSvg.append(tempDot,humidityDot);
     }

@@ -19,3 +19,6 @@
 
 /* Full-width motion timeline below the paired cabin and wind charts. */
 #motion-chart{height:126px;min-height:0;margin:10px 0 0}#motion .movement-chart-area{flex:initial}@media(max-width:720px){#motion-chart{height:108px}}
+
+/* Paired charts share subtitle spacing and keyboard focus styling. */
+#cabin-chart>p,#wind-chart-card>p{min-height:1.4em}#wind-chart:focus-visible{outline:2px solid #28745e;outline-offset:2px;border-radius:8px}
