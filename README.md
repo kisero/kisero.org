@@ -6,7 +6,11 @@ A responsive sailing log for KISERO, a Beneteau First 27 SE sailing out of Puert
 
 - `index.html` — boat status and sailing log
 - `trip.html` — existing detailed sample trip page
-- `logbook.html` — API-backed public exact-track logbook
+- `logbook.html` — API-backed public exact-track logbook (classic, default)
+- `logbook-v2.html` — optional sail-plan map, timeline, chart and wind matrix
+- `assets/trip-data.js` — shared trip loader and statistics for both logbooks
+- `assets/sail-plan.js` — sail-plan validation, configuration lookup and analysis
+- `assets/sail-plans/{tripId}.json` — published sail configuration changes
 - `styles.css` — legacy responsive styling retained for reuse
 - `favicon.svg` — browser icon
 - `amplify.yml` — AWS Amplify Hosting configuration
@@ -150,3 +154,56 @@ as `windSamples`, separately from cabin `samples`. Wind history starts when this
 collector is enabled; earlier missing readings are not invented. Instruments
 being off produces no wind sample. See the Raspberry Pi repository for decoding,
 durable uploads and service installation.
+
+## Optional sail-plan logbook (v2)
+
+The home trip rows still open the classic logbook. Their secondary **v2** links,
+and the classic header's **Try v2** link, open `logbook-v2.html?id={tripId}`.
+**Classic view** returns to the same trip. The `kisero.logbookView` browser
+preference highlights links only; it never redirects a visitor. Both pages use
+`assets/trip-data.js`, the same public trip API, and sustained-speed calculation.
+
+V2 colours the real GPS track by speed, sail configuration or TWS. Numbered
+sail-change markers, a selectable timeline, and a five-minute SOG/TWS chart share
+the configuration colours. The comparison table and wind matrix can show the
+current trip or every trip with a published plan. Missing plans (HTTP 404) are
+empty, so existing trips remain usable. Other load errors are shown explicitly.
+
+Add `&edit=1` to enter the sail editor. Pick a map/chart point or edit a listed
+change, choose sails, and save. Changes are drafts stored **only in this browser**
+under `kisero.sailPlanDraft.{tripId}`. **Export JSON** downloads `{tripId}.json`;
+to publish it, commit that file to `assets/sail-plans/` and push `main`. There is
+no new write API or backend. Export before clearing browser storage. A saved
+draft takes precedence over that browser's published plan.
+
+```json
+{"tripId":"GPS_20261202T133618","changes":[
+  {"time":"2026-12-02T13:40:00","main":"full","jib":"100",
+   "staysail":false,"kite":"none","note":""}
+]}
+```
+
+Allowed main states: `full`, `reef1`, `reef2`, `down`; jib: `none`, `100`, `80`,
+`60`, `40`; kite: `none`, `A1.5`, `A2`. Events are sorted by recorded timestamp;
+the latest event at or before a point applies. Times have no timezone and are
+displayed as recorded. Notes are plain text. Simultaneous jib and kite selections
+produce a warning without blocking a legitimate configuration.
+
+`assets/sail-plans/GPS_20261202T133618.json` is an **illustrative example**, not a
+claim about sails actually used. Its `example: true` flag displays a notice in
+the trip and aggregate analysis. Replace the events with actual observations and
+untick **Illustrative sail plan** in the editor before exporting an actual plan.
+
+Analysis uses duration-weighted adjacent GPS intervals, excludes SOG below 1 kn,
+and excludes three minutes after every change. It never spans a GPS gap longer
+than 60 seconds. Constants are at the top of `assets/sail-plan.js`. Wind bins are
+0–6, 6–10, 10–14, 14–18, 18–22 and 22+ kn; angle bins use absolute TWA at
+0–50, 50–80, 80–110, 110–140 and 140–180 degrees. A boundary belongs to its
+upper bin (180 degrees stays in the last bin). Negative TWA is port, positive is
+starboard. Missing wind is omitted from wind statistics and matrix cells. Table
+SOG/TWS uses the ratio of weighted averages over the same valid positive-TWS
+intervals. Matrix cells choose the configuration with most time, with total time
+and average SOG across all configurations; selecting one shows tack breakdowns.
+Fixed configuration colours follow chronological first use. All new controls
+have English, Spanish, Croatian and Slovak translations, keyboard focus states,
+and phone layouts with internally scrolling tables/matrix.
