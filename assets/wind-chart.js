@@ -2,6 +2,25 @@
 (()=>{
   const windSvg=document.getElementById('wind-chart');
   let samples=[];
+  const WIND_GAP_MS=7.5*60000;
+  // Average only inside continuous reporting runs. Never fill instrument-off gaps.
+  function windSegments(rows,minutes){
+    const segments=[];let segment=[],bucket=null,previous=null;
+    function flush(){
+      if(!bucket)return;
+      const direction=Math.hypot(bucket.sin,bucket.cos)/bucket.count<1e-6?null:(Math.atan2(bucket.sin,bucket.cos)*180/Math.PI+360)%360;
+      segment.push({observedAt:new Date(bucket.time/bucket.count).toISOString(),trueWindSpeedKn:bucket.speed/bucket.count,trueWindDirectionDeg:direction});bucket=null;
+    }
+    for(const row of rows){
+      const time=Date.parse(row.observedAt),slot=Math.floor(time/(minutes*60000));
+      if(previous!==null&&time-previous>WIND_GAP_MS){flush();if(segment.length)segments.push(segment);segment=[];}
+      if(bucket&&bucket.slot!==slot)flush();
+      if(!bucket)bucket={slot,count:0,time:0,speed:0,sin:0,cos:0};
+      const radians=row.trueWindDirectionDeg*Math.PI/180;
+      bucket.count++;bucket.time+=time;bucket.speed+=row.trueWindSpeedKn;bucket.sin+=Math.sin(radians);bucket.cos+=Math.cos(radians);previous=time;
+    }
+    flush();if(segment.length)segments.push(segment);return segments;
+  }
   const svgNode=(name,attrs={},text='')=>{const node=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v]of Object.entries(attrs))node.setAttribute(k,String(v));if(text)node.textContent=text;return node;};
   const sensorTime=value=>new Date(value).toLocaleString(window.KiseroI18n.locale,{dateStyle:'medium',timeStyle:'short'});
   function drawWindChart(samples){
@@ -12,6 +31,8 @@
     windSvg.setAttribute('aria-label','Recorded true wind speed and direction');
     const recent=samples.filter(sample=>{const time=Date.parse(sample.observedAt);return time>=start&&time<=end;}).sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
     if(!recent.length){document.getElementById('wind-chart-summary').textContent='';return;}
+    const averageMinutes=days===1?5:days===7?15:60,segments=windSegments(recent,averageMinutes);
+    windSvg.dataset.averageMinutes=String(averageMinutes);windSvg.dataset.sourcePoints=String(recent.length);windSvg.dataset.plottedPoints=String(segments.reduce((count,segment)=>count+segment.length,0));
     const left=56,right=584,top=30,bottom=186,width=right-left,height=bottom-top;
     const temperatures=recent.map(sample=>Number(sample.trueWindSpeedKn)),humidities=recent.map(sample=>Number(sample.trueWindDirectionDeg));
     const tMin=0,tMax=Math.max(5,Math.ceil(Math.max(...temperatures)/5)*5),hMin=0,hMax=360;
@@ -26,28 +47,24 @@
     }
     const tracks=[['trueWindSpeedKn','temp-line',tMin,tMax],['trueWindDirectionDeg','humidity-line',hMin,hMax]];
     for(const [key,style,min,max] of tracks){
-      let path='',previous=0,lastAngle=null;
-      for(const sample of recent){
-        const time=Date.parse(sample.observedAt),command=time-previous>7.5*60000||(key==='trueWindDirectionDeg'&&lastAngle!==null&&Math.abs(Number(sample[key])-lastAngle)>180)?'M':'L';
-        path+=`${command}${xFor(sample)},${yFor(Number(sample[key]),min,max)} `;
-        previous=time;lastAngle=Number(sample[key]);
+      let path='';
+      for(const segment of segments){
+        let lastAngle=null,open=false;
+        for(const sample of segment){
+          const value=sample[key];if(!Number.isFinite(value)){open=false;lastAngle=null;continue;}
+          const command=!open||(key==='trueWindDirectionDeg'&&lastAngle!==null&&Math.abs(value-lastAngle)>180)?'M':'L';
+          path+=`${command}${xFor(sample)},${yFor(value,min,max)} `;open=true;lastAngle=value;
+        }
       }
       windSvg.append(svgNode('path',{class:style,d:path}));
     }
-    // Dense markers obscure the lines. Keep isolated readings visible across gaps.
-    const dots=recent.filter((sample,index)=>{
-      const time=Date.parse(sample.observedAt);
-      const before=recent[index-1],after=recent[index+1];
-      return (!before||time-Date.parse(before.observedAt)>7.5*60000)
-        &&(!after||Date.parse(after.observedAt)-time>7.5*60000);
-    });
-    for(const sample of dots){
-      const time=sensorTime(sample.observedAt),temperature=Number(sample.trueWindSpeedKn),humidity=Number(sample.trueWindDirectionDeg);
-      const tempDot=svgNode('circle',{class:'temp-dot',cx:xFor(sample),cy:yFor(temperature,tMin,tMax),r:2.2});
-      tempDot.append(svgNode('title',{},`${time} · ${temperature.toFixed(2)} kn`));
-      const humidityDot=svgNode('circle',{class:'humidity-dot',cx:xFor(sample),cy:yFor(humidity,hMin,hMax),r:2.2});
-      humidityDot.append(svgNode('title',{},`${time} · ${humidity.toFixed(1)}° true`));
-      windSvg.append(tempDot,humidityDot);
+    // A reporting run with only one averaged point still needs a visible mark.
+    for(const segment of segments){
+      if(segment.length!==1)continue;
+      const sample=segment[0];
+      for(const [key,style,min,max]of tracks){
+        if(Number.isFinite(sample[key]))windSvg.append(svgNode('circle',{class:style==='temp-line'?'temp-dot':'humidity-dot',cx:xFor(sample),cy:yFor(sample[key],min,max),r:2.2}));
+      }
     }
     for(let i=0;i<=4;i++){
       windSvg.append(svgNode('text',{x:left+width*i/4,y:220,'text-anchor':i===0?'start':i===4?'end':'middle'},KiseroChartRange.tick(start+(end-start)*i/4)));
@@ -65,7 +82,7 @@
       for(const label of [sensorTime(sample.observedAt),`True wind: ${Number(sample.trueWindSpeedKn).toFixed(2)} kn`,`Direction: ${Number(sample.trueWindDirectionDeg).toFixed(1)}° true`]){const line=document.createElement('div');line.textContent=label;tooltip.append(line);}
       tooltip.hidden=false;tooltip.style.left=`${Math.max(8,Math.min(x/640*frame.clientWidth+12,frame.clientWidth-tooltip.offsetWidth-8))}px`;tooltip.style.top='8px';
     };
-    const point=event=>{const rect=windSvg.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,((event.clientX-rect.left)/rect.width*640-left)/width)),time=first+ratio*span;const nearest=recent.reduce((best,row,i)=>Math.abs(Date.parse(row.observedAt)-time)<Math.abs(Date.parse(recent[best].observedAt)-time)?i:best,0);if(Math.abs(Date.parse(recent[nearest].observedAt)-time)>3.75*60000)hide();else show(nearest);};
+    const point=event=>{const rect=windSvg.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,((event.clientX-rect.left)/rect.width*640-left)/width)),time=first+ratio*span;const nearest=recent.reduce((best,row,i)=>Math.abs(Date.parse(row.observedAt)-time)<Math.abs(Date.parse(recent[best].observedAt)-time)?i:best,0);if(Math.abs(Date.parse(recent[nearest].observedAt)-time)>WIND_GAP_MS/2)hide();else show(nearest);};
     windSvg.onpointermove=point;windSvg.onpointerdown=event=>{event.preventDefault();point(event);};windSvg.onpointerleave=hide;
     windSvg.onfocus=()=>show(selected);windSvg.onblur=hide;
     windSvg.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key)){event.preventDefault();if(event.key==='Escape')hide();else show(event.key==='Home'?0:event.key==='End'?recent.length-1:selected+(event.key==='ArrowLeft'?-1:1));}};
