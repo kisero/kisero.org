@@ -19,11 +19,11 @@ a{color:inherit}
 .boat-status{background:#fff}.boat-status-inner{max-width:1200px;margin:0 auto;padding:52px 24px 64px}.boat-status-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}.boat-status-head h2{margin:0;font:600 32px Manrope,sans-serif;letter-spacing:-.02em}.boat-status-head p{margin:6px 0 0;color:#6B7280;font-size:15px}.boat-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.boat-status-card{min-width:0;padding:20px;background:#fff;border:1px solid #E4E8EE;border-radius:14px;box-shadow:0 1px 3px #1e24330c}.boat-status-card h3{margin:0;font:700 18px Manrope,sans-serif}.boat-status-card>p{margin:4px 0 14px;color:#6B7280;font-size:13px}.boat-chart{display:block;width:100%;height:auto}.boat-chart text{fill:#78827e;font:12px "DM Sans",sans-serif}.boat-chart .chart-empty{fill:#6B7280;font:15px "DM Sans",sans-serif}.boat-chart .grid{stroke:#E5EBE8;stroke-width:1}.boat-chart .temp-line{fill:none;stroke:#28745E;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.boat-chart .humidity-line{fill:none;stroke:#3984A0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.boat-chart .temp-dot{fill:#28745E;stroke:#fff;stroke-width:2}.boat-chart .humidity-dot{fill:#3984A0;stroke:#fff;stroke-width:2}.boat-status-legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px;color:#53615b;font-size:12px}.boat-status-legend span{display:inline-flex;align-items:center;gap:7px}.legend-dot{width:9px;height:9px;border-radius:50%;background:#28745E}.legend-dot.humidity{background:#3984A0}.movement-track{position:relative;margin:16px 4px 8px;height:42px;border-radius:8px;background:repeating-linear-gradient(90deg,#edf1ef 0,#edf1ef calc(25% - 1px),#dfe6e2 calc(25% - 1px),#dfe6e2 25%)}.movement-active{position:absolute;top:0;height:42px;border-radius:7px;background:#DDF1E5;border:1px solid #9AC9AA}.movement-active::after{content:"";position:absolute;top:50%;left:50%;width:10px;height:10px;border-radius:50%;background:#32834D;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #32834d20}.movement-times{display:flex;justify-content:space-between;margin:0 2px;color:#78827e;font-size:11px}.movement-events{display:grid;gap:0;margin-top:18px}.movement-event{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EEF1EF;font-size:13px}.movement-event time{min-width:54px;color:#6B7280;font-variant-numeric:tabular-nums}.movement-event strong{font-weight:600}.movement-caption{margin:14px 0 0;color:#8A5300;font-size:12px}.movement-card{display:flex;flex-direction:column}.movement-card .movement-chart-area{flex:1}
 @media(max-width:720px){.boat-status-inner{padding:40px 20px 48px}.boat-status-grid{grid-template-columns:1fr}.boat-status-head h2{font-size:28px}}
 #trip-rows .trip-row{cursor:pointer;transition:background-color .15s}#trip-rows .trip-row:hover,#trip-rows .trip-row:focus-within{background:#f0f6f3}#trip-rows .trip-row a:focus-visible{outline:2px solid #28745e;outline-offset:4px;border-radius:3px}
-#movement-events:empty{display:none}.chart-range{display:inline-flex;gap:4px;padding:4px;background:#eef1f5;border-radius:10px}.chart-range button{font:inherit;font-size:14px;color:#4b5563;background:transparent;border:0;border-radius:7px;padding:8px 12px;cursor:pointer;white-space:nowrap}.chart-range button[aria-pressed=true]{background:#fff;color:#1e2433;box-shadow:0 1px 3px #1e24331a}
+#movement-events:empty{display:none}.chart-range{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:4px;padding:4px;background:#eef1f5;border-radius:10px}.chart-range button{font:inherit;font-size:14px;color:#4b5563;background:transparent;border:0;border-radius:7px;padding:8px 12px;cursor:pointer;white-space:nowrap}.chart-range button[aria-pressed=true]{background:#fff;color:#1e2433;box-shadow:0 1px 3px #1e24331a}
 </style>
 <link rel="stylesheet" href="assets/alarm.css">
 <link rel="stylesheet" href="assets/site-ui.css?v=20261201-lines">
-<script src="assets/translations.js?v=20261202-v2-r1"></script>
+<script src="assets/translations.js?v=20261203-two-days"></script>
 <script src="assets/i18n.js?v=20261029-motion-tooltip"></script>
 </head>
 <body>
@@ -120,6 +120,7 @@ a{color:inherit}
       <div class="boat-status-head"><div><h2 id="boat-status-title">Boat Status</h2><p>Cabin conditions, wind and movement sensor activity over time.</p></div>
         <div id="chart-range" class="chart-range" role="group" aria-label="Chart date range">
           <button type="button" data-days="1" aria-pressed="true">Today</button>
+          <button type="button" data-days="2" aria-pressed="false">Past Two Days</button>
           <button type="button" data-days="7" aria-pressed="false">Last Week</button>
           <button type="button" data-days="30" aria-pressed="false">Last Month</button>
         </div>
@@ -165,8 +166,8 @@ a{color:inherit}
 <script src="assets/home-seed.js"></script>
 <script src="assets/home-snapshot.js?v=2"></script>
 <script src="assets/sailing-stats.js"></script>
-<script src="assets/chart-range.js?v=20261201-wind"></script>
-<script src="assets/wind-chart.js?v=20261203-averages"></script>
+<script src="assets/chart-range.js?v=20261203-two-days"></script>
+<script src="assets/wind-chart.js?v=20261203-two-days"></script>
 <script>
 (()=>{
   const API="https://6zdivjvubh.execute-api.eu-north-1.amazonaws.com";

@@ -10,7 +10,7 @@
       return {start:days===1?+midnight:end-days*day,end,days};
     },
     tick(time){
-      const options=days===1?{hour:'2-digit',minute:'2-digit'}:{month:'short',day:'numeric'};
+      const options=days===1?{hour:'2-digit',minute:'2-digit'}:days===2?{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}:{month:'short',day:'numeric'};
       return new Date(time).toLocaleString(window.KiseroI18n.locale,options);
     }
   };

@@ -1,5 +1,6 @@
 /* English source, Spanish, Croatian, Slovak. Parameters use {0}, {1}. */
 window.KiseroMessages=[
+ ["Past Two Days", "Últimos dos días", "Zadnja dva dana", "Posledné dva dni"],
  ["Kisero — sail plan logbook", "Kisero — cuaderno del plan de velas", "Kisero — dnevnik plana jedara", "Kisero — denník plánu plachiet"],
  ["GPS track · SOG · 0–8+ kn", "Ruta GPS · SOG · 0–8+ kn", "GPS trag · SOG · 0–8+ kn", "GPS trasa · SOG · 0–8+ kn"],
  ["Try v2", "Probar v2", "Isprobaj v2", "Vyskúšať v2"],

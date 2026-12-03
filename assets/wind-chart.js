@@ -31,7 +31,7 @@
     windSvg.setAttribute('aria-label','Recorded true wind speed and direction');
     const recent=samples.filter(sample=>{const time=Date.parse(sample.observedAt);return time>=start&&time<=end;}).sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
     if(!recent.length){document.getElementById('wind-chart-summary').textContent='';return;}
-    const averageMinutes=days===1?5:days===7?15:60,segments=windSegments(recent,averageMinutes);
+    const averageMinutes=days<=2?5:days===7?15:60,segments=windSegments(recent,averageMinutes);
     windSvg.dataset.averageMinutes=String(averageMinutes);windSvg.dataset.sourcePoints=String(recent.length);windSvg.dataset.plottedPoints=String(segments.reduce((count,segment)=>count+segment.length,0));
     const left=56,right=584,top=30,bottom=186,width=right-left,height=bottom-top;
     const temperatures=recent.map(sample=>Number(sample.trueWindSpeedKn)),humidities=recent.map(sample=>Number(sample.trueWindDirectionDeg));
