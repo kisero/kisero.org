@@ -16,7 +16,21 @@
     }
     return {tripId,...(plan.example?{example:true}:{}),changes:[...changes.values()].sort((a,b)=>a.time.localeCompare(b.time))};
   }
-  async function load(tripId){const response=await fetch(`assets/sail-plans/${encodeURIComponent(tripId)}.json`,{cache:'no-cache'});if(response.status===404)return {tripId,changes:[]};if(!response.ok)throw Error('Sail plan could not be loaded');return normalize(await response.json(),tripId);}
+  // Saved plans live in the API (edited from the private admin link). Older plans committed
+  // to assets/sail-plans/ remain a fallback until they are saved once through the editor.
+  async function load(tripId){
+    const api=await fetch(`${KiseroTripData.API}/v1/sail-plans/${encodeURIComponent(tripId)}`,{cache:'no-store'});
+    if(api.ok)return normalize(await api.json(),tripId);
+    if(api.status!==404)throw Error('Sail plan could not be loaded');
+    const response=await fetch(`assets/sail-plans/${encodeURIComponent(tripId)}.json`,{cache:'no-cache'});if(response.status===404)return {tripId,changes:[]};if(!response.ok)throw Error('Sail plan could not be loaded');return normalize(await response.json(),tripId);
+  }
+  async function save(plan){
+    const body=normalize(plan,plan.tripId);
+    const response=await fetch(`${KiseroTripData.API}/v1/sail-plans/${encodeURIComponent(plan.tripId)}`,{method:'POST',headers:KiseroAdmin.headers(),body:JSON.stringify(body)});
+    if(response.status===401)throw Error('Your private admin link is not valid on this device.');
+    if(!response.ok)throw Error('Could not save the sail plan.');
+    return normalize(await response.json(),plan.tripId);
+  }
   function at(plan,time){const t=typeof time==='number'?time:stamp(time);let found=null;for(const c of plan.changes){if(stamp(c.time)>t)break;found=c;}return found;}
   function label(c){if(!c)return 'No sail plan';return [({full:'M',reef1:'M1R',reef2:'M2R',down:''})[c.main],c.jib!=='none'?'J'+c.jib:'',c.staysail?'SS':'',c.kite!=='none'?c.kite:''].filter(Boolean).join(' · ')||'No sails';}
   function name(c){if(!c)return 'No sail plan';return [({full:'Full main',reef1:'1 reef',reef2:'2 reefs',down:'Main down'})[c.main],c.jib!=='none'?'Jib '+c.jib+'%':'',c.staysail?'Staysail':'',c.kite!=='none'?c.kite:''].filter(Boolean).join(' · ');}
@@ -51,5 +65,5 @@
     }
     return {configs,matrix};
   }
-  window.KiseroSailPlan=Object.freeze({MIN_SOG_KN,SETTLING_MS,MAX_GAP_MS,TWS_BINS,TWA_BINS,PALETTE,DEFAULT,validTime,normalize,load,at,key,label,name,segments,registry,intervals,summarize});
+  window.KiseroSailPlan=Object.freeze({MIN_SOG_KN,SETTLING_MS,MAX_GAP_MS,TWS_BINS,TWA_BINS,PALETTE,DEFAULT,validTime,normalize,load,save,at,key,label,name,segments,registry,intervals,summarize});
 })();
