@@ -81,6 +81,7 @@
       const response=await fetch(`${API}/v1/power`);
       if(!response.ok)throw new Error();
       const payload=await response.json();
+      window.dispatchEvent(new CustomEvent('kisero-power-history',{detail:payload}));
       samples=(payload.samples||[]).map(row=>({time:Date.parse(row.observedAt),solar:Number.isFinite(row.solarPowerW)?row.solarPowerW:null,use:boatUse(row)}))
         .filter(row=>Number.isFinite(row.time)&&(row.solar!==null||row.use!==null)).sort((a,b)=>a.time-b.time);
     }catch{

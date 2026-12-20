@@ -104,6 +104,13 @@ window.KiseroMessages=[
  ["Boat use (estimate): {0} W", "Consumo del barco (estimado): {0} W", "Potrošnja broda (procjena): {0} W", "Spotreba lode (odhad): {0} W"],
  ["Solar power: no reading", "Potencia solar: sin lectura", "Solarna snaga: nema očitanja", "Solárny výkon: bez merania"],
  ["Boat use: no estimate", "Consumo del barco: sin estimación", "Potrošnja broda: nema procjene", "Spotreba lode: bez odhadu"],
+ ["Battery voltage", "Voltaje de la batería", "Napon baterije", "Napätie batérie"],
+ ["Recorded battery voltage", "Voltaje registrado de la batería", "Zabilježeni napon baterije", "Zaznamenané napätie batérie"],
+ ["Recorded battery readings · {0} samples", "Lecturas de la batería · {0} mediciones", "Očitanja baterije · {0} uzoraka", "Merania batérie · {0} vzoriek"],
+ ["Battery voltage · V", "Voltaje de la batería · V", "Napon baterije · V", "Napätie batérie · V"],
+ ["Battery: {0} V", "Batería: {0} V", "Baterija: {0} V", "Batéria: {0} V"],
+ ["Chargers supplying: {0} A", "Los cargadores aportan: {0} A", "Punjači daju: {0} A", "Nabíjačky dodávajú: {0} A"],
+ ["Chargers supplying nothing", "Los cargadores no aportan nada", "Punjači ne daju ništa", "Nabíjačky nedodávajú nič"],
 
  ["Checking boat position…","Comprobando la posición del barco…","Provjera položaja broda…","Zisťuje sa poloha lode…"],
  ["Awaiting GPS","Esperando el GPS","Čeka se GPS","Čaká sa na GPS"],
