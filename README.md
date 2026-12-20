@@ -145,8 +145,8 @@ Last Week and Last Month selector. Direction lines break at the north crossing
 to avoid drawing a false sweep through 180°. Gaps longer than 7.5 minutes stay
 visible. Periods without wind data have no plotted line or hover reading; an
 entirely empty period leaves the chart blank. Missing wind is expected when
-instruments are off, so it does not display a stale-data warning. The movement timeline sits underneath at full width, matching Internet
-connection. New labels are available in all four languages.
+instruments are off, so it does not display a stale-data warning. The movement timeline sits underneath at half width, beside the
+power chart, and uses the same time axis. New labels are available in all four languages.
 
 The Pi receives the gateway's existing RAW TCP stream every five minutes and
 archives authenticated wind samples through `/v1/sensors`. The API returns these
@@ -154,6 +154,18 @@ as `windSamples`, separately from cabin `samples`. Wind history starts when this
 collector is enabled; earlier missing readings are not invented. Instruments
 being off produces no wind sample. See the Raspberry Pi repository for decoding,
 durable uploads and service installation.
+
+## Solar power and boat use
+
+`assets/power-chart.js` reads the public `GET /v1/power` history every five
+minutes. Both lines use one axis in watts. Solar power is the SmartSolar reading.
+
+**Boat use is an estimate.** It is the combined output of the solar and shore
+chargers, shown only while the shore charger is in float or storage. At that point
+the battery is full, so nearly all of the output goes to the boat. While the battery
+is charging the estimate would be too high, and with shore power unplugged the
+battery supplies the boat unseen. The line has a gap in both cases. Continuous
+figures need a battery monitor such as a SmartShunt.
 
 ## Optional sail-plan logbook (v2)
 
