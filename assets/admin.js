@@ -11,8 +11,16 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fromHash=location.hash.slice(1);
 let entries=[],editingId=null;
 
+// The API briefly refuses bursts (HTTP 429/503) when a page opens; retry a few times.
+async function send(url,options={}){
+  for(let attempt=0;;attempt++){
+    const response=await fetch(url,{cache:'no-store',...options});
+    if(![429,500,502,503].includes(response.status)||attempt>=3)return response;
+    await new Promise(r=>setTimeout(r,1500*(attempt+1)));
+  }
+}
 async function api(path,options={}){
-  const response=await fetch(API+path,{cache:'no-store',...options,headers:{...A.headers(),...(options.headers||{})}});
+  const response=await send(API+path,{...options,headers:{...A.headers(),...(options.headers||{})}});
   if(response.status===401){A.forget();throw Error('This private link is not valid. Open the current one again.');}
   const body=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(body.error||'The boat service did not accept the request.');
@@ -26,13 +34,13 @@ async function unlock(){
   catch(error){$('admin-status').textContent=error.message;$('admin-sections').hidden=true;return;}
   $('admin-sections').hidden=false;
   $('admin-status').textContent='This device can edit sail plans and the maintenance log.';
-  loadTrips();loadMaintenance();
+  await loadMaintenance();loadTrips();
 }
 
 async function loadTrips(){
   const list=$('trip-plan-list');list.replaceChildren(el('p','admin-muted','Loading trips…'));
   try{
-    const response=await fetch(API+'/v1/trips');if(!response.ok)throw Error();
+    const response=await send(API+'/v1/trips');if(!response.ok)throw Error();
     const trips=(await response.json()).trips||[];
     list.replaceChildren();
     if(!trips.length){list.append(el('p','admin-muted','No trips recorded yet.'));return;}
@@ -43,7 +51,7 @@ async function loadTrips(){
       const view=el('a','',t('View'));view.href=`logbook-v2.html?id=${encodeURIComponent(trip.id)}`;
       const edit=el('a','admin-primary',t('Edit sail plan'));edit.href=`logbook-v2.html?id=${encodeURIComponent(trip.id)}&edit=1`;
       actions.append(status,view,edit);row.append(info,actions);list.append(row);
-      fetch(`${API}/v1/sail-plans/${encodeURIComponent(trip.id)}`,{cache:'no-store'}).then(async r=>{
+      send(`${API}/v1/sail-plans/${encodeURIComponent(trip.id)}`).then(async r=>{
         if(r.status===404){status.textContent=t('No sail plan');status.dataset.state='empty';return;}
         const plan=await r.json();const n=(plan.changes||[]).length;status.textContent=plan.example?t('Illustrative'):`${n} ${t(n===1?'change':'changes')}`;status.dataset.state=plan.example?'empty':'ok';
       }).catch(()=>{status.textContent='—';});
