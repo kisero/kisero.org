@@ -21,4 +21,4 @@
 #motion-chart{height:auto;min-height:0;margin:0}#motion .movement-chart-area{flex:initial}
 
 /* Paired charts share subtitle spacing and keyboard focus styling. */
-#cabin-chart>p,#wind-chart-card>p,#power-chart-card>p,#motion>p{min-height:1.4em}#wind-chart:focus-visible,#power-chart:focus-visible{outline:2px solid #28745e;outline-offset:2px;border-radius:8px}
+#cabin-chart>p,#wind-chart-card>p,#power-chart-card>p,#battery-chart-card>p,#motion>p{min-height:1.4em}#wind-chart:focus-visible,#power-chart:focus-visible,#battery-chart:focus-visible{outline:2px solid #28745e;outline-offset:2px;border-radius:8px}

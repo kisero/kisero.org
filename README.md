@@ -167,6 +167,13 @@ is charging the estimate would be too high, and with shore power unplugged the
 battery supplies the boat unseen. The line has a gap in both cases. Continuous
 figures need a battery monitor such as a SmartShunt.
 
+## Battery voltage
+
+`assets/battery-chart.js` draws the voltage the chargers measure, from the same
+`/v1/power` response, so it adds no request. It is not a state of charge: while
+shore power or solar supplies current, the voltage mostly shows what the chargers
+are doing. The tooltip gives the chargers' combined current for that reason.
+
 ## Optional sail-plan logbook (v2)
 
 The home trip rows still open the classic logbook. Their secondary **v2** links,
