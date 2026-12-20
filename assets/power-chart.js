@@ -74,18 +74,23 @@
     svg.onfocus=()=>show(selected);svg.onblur=hide;
     svg.onkeydown=event=>{if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key)){event.preventDefault();if(event.key==='Escape')hide();else show(event.key==='Home'?0:event.key==='End'?recent.length-1:selected+(event.key==='ArrowLeft'?-1:1));}};
   }
-  async function refresh(){
+  // A first visit loads every trip and chart at once, and the API can answer some of
+  // those requests with 503. Retry soon; the last readings stay on screen meanwhile.
+  async function refresh(retries=5){
     try{
       const response=await fetch(`${API}/v1/power`);
-      if(!response.ok)return; // Keep the last readings on screen.
+      if(!response.ok)throw new Error();
       const payload=await response.json();
       samples=(payload.samples||[]).map(row=>({time:Date.parse(row.observedAt),solar:Number.isFinite(row.solarPowerW)?row.solarPowerW:null,use:boatUse(row)}))
         .filter(row=>Number.isFinite(row.time)&&(row.solar!==null||row.use!==null)).sort((a,b)=>a.time-b.time);
-      render();
-    }catch{}
+    }catch{
+      if(retries>0)setTimeout(()=>refresh(retries-1),4000);
+      return;
+    }
+    render();
   }
   window.addEventListener('kisero-chart-range',render);
   setInterval(render,60000);
   render();
-  KiseroHome.whenVisible(svg,()=>{refresh();setInterval(refresh,300000);});
+  KiseroHome.whenVisible(svg,()=>{refresh();setInterval(()=>refresh(),300000);});
 })();
