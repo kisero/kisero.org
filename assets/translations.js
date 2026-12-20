@@ -1716,5 +1716,13 @@ window.KiseroMessages=[
   "Contacto confirmado: {0} – {1}",
   "Kontakt potvrđen: {0} – {1}",
   "Kontakt potvrdený: {0} – {1}"
- ]
+ ],
+ ["View only", "Solo ver", "Samo pregled", "Iba zobraziť"],
+ ["Page mode", "Modo de página", "Način stranice", "Režim stránky"],
+ ["Saving…", "Guardando…", "Spremanje…", "Ukladá sa…"],
+ ["Saved. Visitors now see this sail plan.", "Guardado. Los visitantes ya ven este plan de velas.", "Spremljeno. Posjetitelji sada vide ovaj plan jedara.", "Uložené. Návštevníci teraz vidia tento plán plachiet."],
+ ["Could not save the sail plan.", "No se pudo guardar el plan de velas.", "Plan jedara nije moguće spremiti.", "Plán plachiet sa nepodarilo uložiť."],
+ ["Your private admin link is not valid on this device.", "Tu enlace privado de administración no es válido en este dispositivo.", "Vaša privatna administratorska poveznica nije valjana na ovom uređaju.", "Váš súkromný administrátorský odkaz na tomto zariadení nie je platný."],
+ ["Each change is saved to the boat logbook and shown to visitors right away. Export JSON keeps a copy.", "Cada cambio se guarda en el cuaderno del barco y se muestra a los visitantes al instante. Exportar JSON guarda una copia.", "Svaka promjena sprema se u brodski dnevnik i odmah je vidljiva posjetiteljima. Izvoz JSON-a čuva kopiju.", "Každá zmena sa uloží do lodného denníka a návštevníci ju uvidia hneď. Export JSON uchová kópiu."],
+ ["Open classic logbook view", "Abrir la vista clásica del cuaderno", "Otvori klasični prikaz dnevnika", "Otvoriť klasické zobrazenie denníka"]
 ];

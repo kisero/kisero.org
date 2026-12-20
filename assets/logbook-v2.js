@@ -1,7 +1,8 @@
-/* Optional v2 UI. Sail edits are local drafts; publishing is an explicit JSON export. */
+/* Sail-plan logbook. View only by default; Edit mode appears on devices that opened the
+   private admin link and saves each change to the API. */
 (()=>{
   'use strict';
-  const D=KiseroTripData,P=KiseroSailPlan,$=id=>document.getElementById(id),params=new URLSearchParams(location.search),editing=params.get('edit')==='1';
+  const D=KiseroTripData,P=KiseroSailPlan,$=id=>document.getElementById(id),params=new URLSearchParams(location.search),admin=!!window.KiseroAdmin?.available(),editing=admin&&params.get('edit')==='1';
   const t=s=>KiseroI18n.t(s),fmt=(v,n=1)=>Number.isFinite(v)?v.toFixed(n):'—',clock=ts=>new Date(ts).toLocaleTimeString(KiseroI18n.locale,{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -10,10 +11,10 @@
   const color=c=>registry.get(P.key(c))?.color||'#94a39b';
   const fullName=c=>c?P.name(c).split(' · ').map(t).join(' · '):t('No sail plan');
   function configName(c){const n=el('span','config-name');const dot=el('i','config-dot');dot.style.setProperty('--config-color',color(c));n.append(dot,document.createTextNode(fullName(c)));return n;}
-  function emptyLink(node){node.replaceChildren();const p=el('p','empty-plan');p.append(document.createTextNode(t('No sail plan yet')+' · '));const a=el('a','',t('Add one'));a.href=url('logbook-v2.html',true);p.append(a);node.append(p);}
+  function emptyLink(node){node.replaceChildren();const p=el('p','empty-plan');p.append(document.createTextNode(t('No sail plan yet')));if(admin&&!editing){p.append(document.createTextNode(' · '));const a=el('a','',t('Add one'));a.href=url('logbook-v2.html',true);p.append(a);}node.append(p);}
   function refreshRegistry(extra=[]){registry=P.registry([plan,...extra.map(d=>d.plan)]);}
-  function saveDraft(){try{localStorage.setItem('kisero.sailPlanDraft.'+trip.id,JSON.stringify(plan));$('editor-message').textContent='Draft saved in this browser.';}catch{$('editor-message').textContent='Browser storage is unavailable. Export JSON before leaving.';}allData=null;}
-  function readDraft(published){try{const raw=localStorage.getItem('kisero.sailPlanDraft.'+trip.id);return raw?P.normalize(JSON.parse(raw),trip.id):published;}catch{return published;}}
+  let saving=Promise.resolve();
+  function saveDraft(){allData=null;const snapshot=P.normalize(plan,trip.id);$('editor-message').textContent=t('Saving…');saving=saving.then(()=>P.save(snapshot)).then(()=>{$('editor-message').textContent=t('Saved. Visitors now see this sail plan.');},error=>{$('editor-message').textContent=t(error.message);});}
   function updateNotice(){const has=plan.changes.length>0;$('plan-notice').hidden=!plan.example&&!planLoadError;$('plan-notice').textContent=planLoadError?'Sail plan could not be loaded':'Illustrative sail plan · replace with your actual sail changes.';$('trip-count').textContent=has?'Sail plan recorded':'No sail plan yet';$('example-plan').checked=!!plan.example;}
   function currentSegments(){return P.segments(plan,records[0].ts,records.at(-1).ts);}
   function speedColor(v){return v<3?'#347b96':v<5?'#19664f':v<7?'#d09b36':'#d45b35';}
@@ -126,9 +127,9 @@
       const result=await D.loadTrip(trip.id);records=result.records.map(r=>({...r,ts:D.stamp(r.time)}));const stats=D.stats(trip,result.data,records);
       $('trip-date').textContent=D.dateLabel(trip.start);$('trip-range').textContent=`${trip.start.slice(11,16)}–${trip.end.slice(11,16)} · ${records.length} ${t('GPS points')}`;
       $('stat-distance').innerHTML=`${fmt(Number(trip.distanceNm),2)} <span class="unit">nm</span>`;$('stat-duration').textContent=`${Math.floor(stats.durationMinutes/60)} h ${stats.durationMinutes%60} m`;$('stat-sog').innerHTML=`${fmt(Number(trip.averageSogKn))} / ${fmt(stats.sustained?.kn)} / ${fmt(Number(trip.maxSogKn))} <span class="unit">kn</span>`;$('stat-tws').innerHTML=`${fmt(stats.twsAvg)} / ${fmt(stats.tws.length?Math.max(...stats.tws):null)} <span class="unit">kn</span>`;$('stat-tws-note').textContent=stats.tws.length?`Recorded · ${stats.tws.length} readings`:'Wind readings unavailable';
-      $('classic-view').href=url('logbook.html');$('classic-view').classList.toggle('preferred-view',D.preferred()==='v1');$('classic-view').onclick=()=>D.remember('v1');$('edit-plan-link').href=url('logbook-v2.html',true);$('back-to-trip').href=url('logbook-v2.html');
+      $('classic-view').href=url('logbook.html');$('classic-view').classList.toggle('preferred-view',D.preferred()==='v1');$('classic-view').onclick=()=>D.remember('v1');const modes=$('view-modes');modes.hidden=!admin;for(const b of modes.querySelectorAll('button')){b.setAttribute('aria-pressed',String((b.dataset.view==='edit')===editing));b.onclick=()=>{if((b.dataset.view==='edit')!==editing)location.href=url('logbook-v2.html',b.dataset.view==='edit');};}$('back-to-trip').href=url('logbook-v2.html');
       if(trips.length>1){const select=el('select','v2-trip-selector');select.setAttribute('aria-label','Choose sailing session');select.style.cssText='margin-top:16px;padding:9px 12px;border:1px solid #43534b;border-radius:8px;background:#17211f;color:white;font:inherit;max-width:100%';for(const item of trips){const option=el('option','',D.dateLabel(item.start)+' · '+item.start.slice(11,16));option.value=item.id;option.selected=item.id===trip.id;select.append(option);}select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('id',select.value);location.href=u;};document.querySelector('.title-row').after(select);}
-      try{plan=readDraft(await P.load(trip.id));}catch{planLoadError=true;plan=readDraft({tripId:trip.id,changes:[]});}
+      try{plan=await P.load(trip.id);}catch{planLoadError=true;plan={tripId:trip.id,changes:[]};}
       refreshRegistry();mode=plan.changes.length?'sails':'speed';initializeEditor();
       if(window.L){map=L.map('track-map',{scrollWheelZoom:false,preferCanvas:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);layers=L.featureGroup().addTo(map);markers=L.featureGroup().addTo(map);map.on('click',e=>{if(!editing)return;let best=records[0],d=Infinity;for(const p of records){const dist=(p.lat-e.latlng.lat)**2+((p.lon-e.latlng.lng)*Math.cos(e.latlng.lat*Math.PI/180))**2;if(dist<d){best=p;d=dist;}}openForm(best,'map');});}else $('track-map').textContent='Map library could not be loaded.';
       $('map-modes').onclick=e=>{const b=e.target.closest('button[data-mode]');if(!b)return;if(b.dataset.mode==='sails'&&!plan.changes.length){emptyLink($('sail-timeline'));return;}mode=b.dataset.mode;drawMap();};

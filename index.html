@@ -23,7 +23,7 @@ a{color:inherit}
 </style>
 <link rel="stylesheet" href="assets/alarm.css">
 <link rel="stylesheet" href="assets/site-ui.css?v=20261220-battery">
-<script src="assets/translations.js?v=20261220-battery"></script>
+<script src="assets/translations.js?v=20261220-admin2"></script>
 <script src="assets/i18n.js?v=20261029-motion-tooltip"></script>
 </head>
 <body>
@@ -320,11 +320,11 @@ a{color:inherit}
     if(directions.length){const sin=directions.reduce((sum,value)=>sum+Math.sin(value),0),cos=directions.reduce((sum,value)=>sum+Math.cos(value),0);bearing=(Math.atan2(sin,cos)*180/Math.PI+360)%360;}
     return {speed:speed.length?`${(speed.reduce((sum,value)=>sum+value,0)/speed.length).toFixed(1)} / ${Math.max(...speed).toFixed(1)} kn`:'— / — kn',bearing};
   };
+  // The sail-plan view (logbook-v2) is the default; the classic logbook stays one click away.
+  const tripHref=trip=>`logbook-v2.html?id=${encodeURIComponent(trip.id)}&lang=${KiseroI18n.lang}`;
   function addV2Link(route,trip){
-    const classic=route.querySelector('a');classic.addEventListener('click',()=>{try{localStorage.setItem('kisero.logbookView','v1');}catch{}});
-    const link=document.createElement('a');link.href=`logbook-v2.html?id=${encodeURIComponent(trip.id)}&lang=${KiseroI18n.lang}`;link.textContent='v2';link.className='trip-v2-link';link.setAttribute('aria-label','Open sail-plan view');link.style.cssText='display:inline-block;margin-top:7px;font-size:11px;color:#28745e;text-decoration:underline;text-underline-offset:3px';
-    link.addEventListener('click',()=>{try{localStorage.setItem('kisero.logbookView','v2');}catch{}});route.append(link);
-    try{if(localStorage.getItem('kisero.logbookView')==='v2')link.style.fontWeight='700';else classic.style.fontWeight='700';}catch{}
+    const link=document.createElement('a');link.href=`logbook.html?id=${encodeURIComponent(trip.id)}`;link.textContent='Classic view';link.className='trip-v2-link';link.setAttribute('aria-label','Open classic logbook view');link.style.cssText='display:inline-block;margin-top:7px;font-size:11px;color:#28745e;text-decoration:underline;text-underline-offset:3px';
+    route.append(link);
   }
   let displayedTrips='',tripRender=0;
   async function showTrips({trips}){
@@ -342,7 +342,7 @@ a{color:inherit}
       row.append(cell(fmtDate(trip.start)));
       const route=cell('');
       const link=document.createElement('a');
-      link.href=`logbook.html?id=${encodeURIComponent(trip.id)}`;
+      link.href=tripHref(trip);
       link.textContent='Open exact GPS track';
       route.append(link);addV2Link(route,trip);
       row.append(route,cell(`${Number(trip.distanceNm).toFixed(2)} nm`),
@@ -368,13 +368,12 @@ a{color:inherit}
     for(const trip of trips){
       const track=detailsById.get(trip.id)?.track||[];
       const first=track[0],last=track[track.length-1];
-      const tripUrl=`logbook.html?id=${encodeURIComponent(trip.id)}`;
+      const tripUrl=tripHref(trip);
       const tr=document.createElement('tr');
       tr.className='trip-row';
       tr.dataset.tripId=trip.id;
       tr.addEventListener('click',event=>{
         if(event.target.closest('a,button,input,select,textarea')||window.getSelection()?.toString())return;
-        try{localStorage.setItem('kisero.logbookView','v1');}catch{}
         if(event.ctrlKey||event.metaKey)window.open(tripUrl,'_blank','noopener');
         else location.href=tripUrl;
       });

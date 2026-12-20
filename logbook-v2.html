@@ -28,7 +28,7 @@
 .preferred-view{font-weight:700;text-decoration:underline!important;text-underline-offset:4px}
   </style>
 <link rel="stylesheet" href="assets/site-ui.css?v=20261029-motion-tooltip">
-<script src="assets/translations.js?v=20261202-v2-r1"></script>
+<script src="assets/translations.js?v=20261220-admin2"></script>
 <script src="assets/i18n.js?v=20261029-motion-tooltip"></script>
 <link rel="stylesheet" href="assets/logbook-v2.css?v=20261202-v2-r1">
 </head>
@@ -49,7 +49,7 @@
 
     <p id="plan-notice" class="plan-notice" role="status" hidden></p>
     <section class="panel" aria-labelledby="track-title">
-      <div class="panel-head"><div><h2 id="track-title">GPS track</h2><p class="sub">Colour the recorded track by speed, sails or true wind.</p></div><div class="panel-actions"><div class="segmented" id="map-modes" role="group" aria-label="Track colouring"><button type="button" data-mode="speed" aria-pressed="true">Speed</button><button type="button" data-mode="sails" aria-pressed="false">Sails</button><button type="button" data-mode="wind" aria-pressed="false">Wind</button></div><a id="edit-plan-link" class="button secondary" href="#">Edit sail plan</a></div></div>
+      <div class="panel-head"><div><h2 id="track-title">GPS track</h2><p class="sub">Colour the recorded track by speed, sails or true wind.</p></div><div class="panel-actions"><div class="segmented" id="map-modes" role="group" aria-label="Track colouring"><button type="button" data-mode="speed" aria-pressed="true">Speed</button><button type="button" data-mode="sails" aria-pressed="false">Sails</button><button type="button" data-mode="wind" aria-pressed="false">Wind</button></div><div class="segmented" id="view-modes" role="group" aria-label="Page mode" hidden><button type="button" data-view="view" aria-pressed="true">View only</button><button type="button" data-view="edit" aria-pressed="false">Edit</button></div></div></div>
       <div class="map-frame"><div id="track-map" class="leaflet-map" role="application" aria-label="Interactive sailing track map"></div><div class="v2-map-legend" id="map-legend"></div></div>
       <p class="map-caption">Click the track to inspect readings. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
       <div class="timeline-header"><span>Sail timeline</span><span>Click a segment to highlight it on the map.</span></div>
@@ -70,10 +70,10 @@
         <div class="editor-footer"><span><span class="sub">Label</span> <strong id="label-preview" class="label-preview"></strong></span><div class="panel-actions"><button id="cancel-change" type="button" class="button">Cancel</button><button type="submit" class="button primary">Save change</button></div></div>
         <p id="editor-message" class="sub" role="status"></p>
       </form>
-      <section class="panel"><div class="panel-head"><h2 id="change-list-title">Sail plan</h2><button id="export-plan" class="button secondary" type="button">Export JSON</button></div><label class="example-toggle"><input id="example-plan" type="checkbox"> Illustrative sail plan</label><p class="sub">Changes stay in this browser. Export the JSON file to publish it through GitHub.</p><div id="change-list" class="change-list"></div></section>
+      <section class="panel"><div class="panel-head"><h2 id="change-list-title">Sail plan</h2><button id="export-plan" class="button secondary" type="button">Export JSON</button></div><label class="example-toggle"><input id="example-plan" type="checkbox"> Illustrative sail plan</label><p class="sub">Each change is saved to the boat logbook and shown to visitors right away. Export JSON keeps a copy.</p><div id="change-list" class="change-list"></div></section>
     </section>
   </main>
 <footer class="footer site-footer"><div class="site-footer-row"><span class="footer-note">Times shown as recorded; the source file has no timezone.</span><div class="project-links"><span>Project hosted at GitHub</span><a href="https://github.com/kisero/kisero.org" target="_blank" rel="noopener noreferrer">Website</a><a href="https://github.com/kisero/raspberry-pi-kisero" target="_blank" rel="noopener noreferrer">Raspberry Pi system</a></div><nav class="language-flags" aria-label="Language"><button type="button" data-language="en" lang="en" title="English" aria-label="English"><span aria-hidden="true">🇬🇧</span></button><button type="button" data-language="es" lang="es" title="Español" aria-label="Español"><span aria-hidden="true">🇪🇸</span></button><button type="button" data-language="hr" lang="hr" title="Hrvatski" aria-label="Hrvatski"><span aria-hidden="true">🇭🇷</span></button><button type="button" data-language="sk" lang="sk" title="Slovenčina" aria-label="Slovenčina"><span aria-hidden="true">🇸🇰</span></button></nav></div></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="assets/sailing-stats.js"></script><script src="assets/trip-data.js?v=20261202-v2-r1"></script><script src="assets/sail-plan.js?v=20261202-v2-r1"></script><script src="assets/logbook-v2.js?v=20261202-v2-r1"></script>
+<script src="assets/sailing-stats.js"></script><script src="assets/admin-key.js?v=20261220-admin"></script><script src="assets/trip-data.js?v=20261202-v2-r1"></script><script src="assets/sail-plan.js?v=20261220-admin"></script><script src="assets/logbook-v2.js?v=20261220-admin"></script>
 </body></html>
