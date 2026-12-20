@@ -14,7 +14,9 @@
   function emptyLink(node){node.replaceChildren();const p=el('p','empty-plan');p.append(document.createTextNode(t('No sail plan yet')));if(admin&&!editing){p.append(document.createTextNode(' · '));const a=el('a','',t('Add one'));a.href=url('logbook-v2.html',true);p.append(a);}node.append(p);}
   function refreshRegistry(extra=[]){registry=P.registry([plan,...extra.map(d=>d.plan)]);}
   let saving=Promise.resolve();
-  function saveDraft(){allData=null;const snapshot=P.normalize(plan,trip.id);$('editor-message').textContent=t('Saving…');saving=saving.then(()=>P.save(snapshot)).then(()=>{$('editor-message').textContent=t('Saved. Visitors now see this sail plan.');},error=>{$('editor-message').textContent=t(error.message);});}
+  // Editing a sail change means it is a real plan now, so the illustrative mark is dropped
+  // (it came from the old example file). The checkbox can still set it explicitly.
+  function saveDraft(keepExample=false){if(!keepExample)delete plan.example;allData=null;const snapshot=P.normalize(plan,trip.id);$('editor-message').textContent=t('Saving…');saving=saving.then(()=>P.save(snapshot)).then(()=>{$('editor-message').textContent=t('Saved. Visitors now see this sail plan.');},error=>{$('editor-message').textContent=t(error.message);});}
   function updateNotice(){const has=plan.changes.length>0;$('plan-notice').hidden=!plan.example&&!planLoadError;$('plan-notice').textContent=planLoadError?'Sail plan could not be loaded':'Illustrative sail plan · replace with your actual sail changes.';$('trip-count').textContent=has?'Sail plan recorded':'No sail plan yet';$('example-plan').checked=!!plan.example;}
   function currentSegments(){return P.segments(plan,records[0].ts,records.at(-1).ts);}
   function speedColor(v){return v<3?'#347b96':v<5?'#19664f':v<7?'#d09b36':'#d45b35';}
@@ -118,7 +120,7 @@
     $('change-time').oninput=$('change-time').onchange;
     $('sail-change-form').onsubmit=e=>{e.preventDefault();let time=$('change-time').value;if(time.length===16)time+=':00';if(!P.validTime(time)||D.stamp(time)<records[0].ts||D.stamp(time)>records.at(-1).ts){$('editor-message').textContent='Choose a time within this trip.';return;}const change={time,main:formConfig.main,jib:formConfig.jib,staysail:formConfig.staysail,kite:formConfig.kite,note:$('change-note').value};plan.changes=plan.changes.filter(c=>c.time!==editingTime&&c.time!==time);plan.changes.push(change);plan=P.normalize(plan,trip.id);editingTime=time;$('editor-title').textContent=`Sail change at ${time.slice(11)}`;saveDraft();rerender();};
     $('cancel-change').onclick=()=>{editingTime=null;formConfig={...P.DEFAULT};$('change-note').value='';$('editor-message').textContent='';formPreview();drawChanges();};
-    $('example-plan').onchange=()=>{if($('example-plan').checked)plan.example=true;else delete plan.example;saveDraft();rerender();};
+    $('example-plan').onchange=()=>{if($('example-plan').checked)plan.example=true;else delete plan.example;saveDraft(true);rerender();};
     $('export-plan').onclick=()=>{const blob=new Blob([JSON.stringify(P.normalize(plan,trip.id),null,2)+'\n'],{type:'application/json'}),href=URL.createObjectURL(blob),a=el('a');a.href=href;a.download=trip.id+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),10000);$('editor-message').textContent='JSON exported. Commit it to assets/sail-plans/ to publish.';};
   }
   async function start(){
