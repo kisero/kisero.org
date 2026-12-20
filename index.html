@@ -23,7 +23,7 @@ a{color:inherit}
 </style>
 <link rel="stylesheet" href="assets/alarm.css">
 <link rel="stylesheet" href="assets/site-ui.css?v=20261220-battery">
-<script src="assets/translations.js?v=20261220-admin2"></script>
+<script src="assets/translations.js?v=20261220-classic"></script>
 <script src="assets/i18n.js?v=20261029-motion-tooltip"></script>
 </head>
 <body>
@@ -320,10 +320,13 @@ a{color:inherit}
     if(directions.length){const sin=directions.reduce((sum,value)=>sum+Math.sin(value),0),cos=directions.reduce((sum,value)=>sum+Math.cos(value),0);bearing=(Math.atan2(sin,cos)*180/Math.PI+360)%360;}
     return {speed:speed.length?`${(speed.reduce((sum,value)=>sum+value,0)/speed.length).toFixed(1)} / ${Math.max(...speed).toFixed(1)} kn`:'— / — kn',bearing};
   };
-  // The sail-plan view (logbook-v2) is the default; the classic logbook stays one click away.
-  const tripHref=trip=>`logbook-v2.html?id=${encodeURIComponent(trip.id)}&lang=${KiseroI18n.lang}`;
+  // Trips with a recorded sail plan open the sail-plan view; the rest open the classic logbook.
+  // The other view stays one click away. sailPlan is set by the API when a real plan is saved.
+  const v2Href=trip=>`logbook-v2.html?id=${encodeURIComponent(trip.id)}&lang=${KiseroI18n.lang}`;
+  const classicHref=trip=>`logbook.html?id=${encodeURIComponent(trip.id)}`;
+  const tripHref=trip=>trip.sailPlan===true?v2Href(trip):classicHref(trip);
   function addV2Link(route,trip){
-    const link=document.createElement('a');link.href=`logbook.html?id=${encodeURIComponent(trip.id)}`;link.textContent='Classic view';link.className='trip-v2-link';link.setAttribute('aria-label','Open classic logbook view');link.style.cssText='display:inline-block;margin-top:7px;font-size:11px;color:#28745e;text-decoration:underline;text-underline-offset:3px';
+    const v2=trip.sailPlan===true,link=document.createElement('a');link.href=v2?classicHref(trip):v2Href(trip);link.textContent=v2?'Classic view':'Sail plan view';link.className='trip-v2-link';link.setAttribute('aria-label',v2?'Open classic logbook view':'Open sail-plan view');link.style.cssText='display:inline-block;margin-top:7px;font-size:11px;color:#28745e;text-decoration:underline;text-underline-offset:3px';
     route.append(link);
   }
   let displayedTrips='',tripRender=0;

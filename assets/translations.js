@@ -1724,5 +1724,6 @@ window.KiseroMessages=[
  ["Could not save the sail plan.", "No se pudo guardar el plan de velas.", "Plan jedara nije moguće spremiti.", "Plán plachiet sa nepodarilo uložiť."],
  ["Your private admin link is not valid on this device.", "Tu enlace privado de administración no es válido en este dispositivo.", "Vaša privatna administratorska poveznica nije valjana na ovom uređaju.", "Váš súkromný administrátorský odkaz na tomto zariadení nie je platný."],
  ["Each change is saved to the boat logbook and shown to visitors right away. Export JSON keeps a copy.", "Cada cambio se guarda en el cuaderno del barco y se muestra a los visitantes al instante. Exportar JSON guarda una copia.", "Svaka promjena sprema se u brodski dnevnik i odmah je vidljiva posjetiteljima. Izvoz JSON-a čuva kopiju.", "Každá zmena sa uloží do lodného denníka a návštevníci ju uvidia hneď. Export JSON uchová kópiu."],
- ["Open classic logbook view", "Abrir la vista clásica del cuaderno", "Otvori klasični prikaz dnevnika", "Otvoriť klasické zobrazenie denníka"]
+ ["Open classic logbook view", "Abrir la vista clásica del cuaderno", "Otvori klasični prikaz dnevnika", "Otvoriť klasické zobrazenie denníka"],
+ ["Sail plan view", "Vista del plan de velas", "Prikaz plana jedara", "Zobrazenie plánu plachiet"]
 ];
